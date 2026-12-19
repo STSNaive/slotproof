@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Slotproof · Deadline planner</title>
+<style>*{box-sizing:border-box}
+:root{
+ --ink:#15233e;--muted:#55657b;--line:#dce2ea;--blue:#224edc;
+ --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+ color-scheme:light;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ color:var(--ink);background:#f3f6fa;
+}
+body,h1,h2,h3,p{margin:0}
+.frame{max-width:1190px;margin:auto;width:92%}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,.brand,.right,.intro,.cap,.headline,.zone,.proofbar,.actions,.samples,footer,.tips,summary,.item,.key{display:flex;align-items:center;gap:12px}
+.bar,.intro,.cap,.headline,.zone,.proofbar,footer,.item{justify-content:space-between}
+.bar{height:70px}
+.brand{font-size:23px;letter-spacing:-1px;font-weight:750;gap:10px}
+.offline{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:7px}
+.offline:before{content:"";width:7px;height:7px;border-radius:100%;background:#1f9166}
+.right{gap:21px}
+#lang{border-left:1px solid var(--line);padding-left:20px;border-radius:0}
+.intro{margin:33px 0 25px}
+h1{font-size:clamp(32px,4.5vw,46px);line-height:1.16;letter-spacing:-1.8px;font-weight:740}
+h2{font-size:19px;letter-spacing:-.45px}
+h3{font-size:15px;font-weight:680}
+p,.zone span,footer{color:var(--muted)}
+.intro p{margin-top:7px;font-size:16px}
+button,summary{font:inherit;font-weight:600;cursor:pointer;transition:background-color .17s}
+button{font-size:14px;white-space:nowrap;padding:9px 15px;border-radius:8px;border:1px solid transparent;color:var(--ink);background:transparent}
+button:focus-visible,summary:focus-visible{outline:3px solid #6189fa;outline-offset:3px}
+button.white{background:#fff;border-color:#ccd4df;box-shadow:0 1px 2px #18234e08}
+button.white:hover{background:#f3f6fc;border-color:#8294b4}
+button.primary{background:var(--blue);color:white;padding-inline:22px}
+button.primary:hover{background:#1538ac}
+button.flat{color:#1c48c6;padding:5px 0}
+button.flat:hover,summary:hover{text-decoration:underline}
+.workspace{display:grid;grid-template-columns:minmax(370px, .91fr) minmax(455px, 1.28fr);align-items:start;gap:22px}
+.card{border:1px solid var(--line);border-radius:17px;background:white;box-shadow:0 6px 18px #2a3e6510,0 1px 2px #29364c06;min-width:0}
+.cap{padding:16px 24px;border-bottom:1px solid var(--line)}
+.pad{padding:21px 24px 24px}
+.eyebrow{display:block;font-size:11px;letter-spacing:1.3px;font-weight:710;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.samples{padding:4px;background:#eff2f7;gap:2px;border-radius:9px;margin-bottom:22px}
+.samples button{padding:6px 3px;flex:1;color:var(--muted);font-size:13px;border-radius:6px}
+.samples button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #20336226;color:var(--ink)}
+.samples button:hover{color:var(--blue)}
+textarea{display:block;width:100%;background:#f9fafc;border:1px solid var(--line);border-radius:9px;
+  color:#1a2b49;resize:vertical;min-height:170px;height:236px;font:13px/1.9 var(--mono);padding:14px;
+  tab-size:2;outline:none;caret-color:var(--blue)}
+textarea:focus-visible{border-color:#6388f2;box-shadow:0 0 0 3px #e8efff}
+.tips{font-size:12px;gap:6px;flex-wrap:wrap;margin-top:11px;color:var(--muted)}
+code{font:12px var(--mono);color:#283e6c;padding:2px 4px;background:#e9eef7;border-radius:4px}
+code:nth-of-type(2){margin-left:5px}
+.actions{margin-top:23px}
+.actions button{flex:1}
+#undo{margin-top:8px}
+.result{padding:25px 28px}
+.headline .eyebrow{margin-bottom:2px}
+#verdict{font-size:clamp(28px,3.4vw,38px);line-height:1.2;letter-spacing:-1.2px;color:#b7421c}
+.fit #verdict{color:#087a59}
+.checked{color:#076647;background:#e6f7ef;font-size:12px;font-weight:650;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.metrics{display:flex;gap:15px;margin:20px 0 23px;padding:16px 0;border-block:1px solid var(--line)}
+.metrics div{flex:1;min-width:0}
+.metrics span{color:var(--muted);font-size:13px}
+.metrics strong{display:block;font-size:20px;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.zone{margin-bottom:10px}
+.zone span,.times,.key,.item,.witness{font:12px/1.55 var(--mono)}
+#timeline{max-height:240px;overflow:auto}
+.track{position:relative;height:29px;background:repeating-linear-gradient(120deg,#e7ebf2 0 3px,#f7f8fa 3px 7px);border-radius:6px;overflow:hidden}
+.block{position:absolute;top:0;bottom:0;display:flex;justify-content:center;align-items:center;white-space:nowrap;overflow:hidden;color:#fff;font-size:12px;font-weight:650}
+.times{display:flex;justify-content:space-between;color:var(--muted);margin:4px 0 11px;flex-wrap:wrap}
+#legend{display:flex;gap:9px 18px;flex-wrap:wrap}
+.key{gap:7px;font-family:inherit;font-size:13px;min-width:0;max-width:100%}
+.key b,.item b{overflow-wrap:anywhere}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.key span{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.callout{background:#fff3ec;border-left:3px solid #e7784c;border-radius:0 10px 10px 0;padding:14px 17px;margin:20px 0 12px;overflow-wrap:anywhere}
+.fit .callout{background:#edfaf4;border-left-color:#25a27a}
+.callout p{font-size:14px;margin-top:3px;color:#36455c}
+.witness{margin:6px 0 2px;color:#56535c}
+#repair{margin-top:4px;text-align:left;white-space:normal}
+.proofbar{margin-top:12px;padding-top:15px;border-top:1px solid var(--line)}
+summary{font-size:14px;gap:8px;padding-block:6px}
+summary:before{content:"+";font:18px var(--mono);color:var(--blue)}
+details[open] summary:before{content:"−"}
+summary::-webkit-details-marker{display:none}
+.item{border-top:1px dotted var(--line);padding:6px 0;flex-wrap:wrap;gap:3px 8px}
+#intervals{max-height:275px;overflow:auto}
+footer{margin:24px 2px;font-size:12px}
+footer span:last-child{white-space:nowrap}
+dialog{border:1px solid var(--line);border-radius:17px;color:var(--ink);padding:26px;width:min(620px,94vw)}
+dialog::backdrop{background:#14203970}
+dialog form{float:right}
+dialog form button.flat{font-size:24px;line-height:1;padding:0 5px}
+dialog h2{font-size:24px}
+dialog p,dialog pre{margin:13px 0}
+dialog pre{font:13px/1.7 var(--mono);white-space:pre-wrap;background:#f3f6fa;border-radius:8px;padding:13px;overflow-wrap:anywhere}
+#notice{color:var(--muted);padding:32px 0;text-align:center}
+.error{color:#ab3518;margin-top:12px;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+#verification{overflow-wrap:anywhere;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:960px){.workspace{grid-template-columns:1fr}.frame{max-width:710px}.intro{margin:24px 0}.intro p{font-size:14px}}
+@media(max-width:530px){
+ .frame{width:94%}.bar{height:60px}.intro{align-items:flex-start;gap:8px}
+ .intro button{padding:6px 9px;font-size:12px}.intro p{font-size:13px}
+ .intro h1{font-size:28px}.right{gap:11px}#lang{padding-left:11px}
+ .workspace{gap:15px}.cap{padding:12px 15px}.pad,.result{padding:16px}
+ .proofbar{gap:6px}.proofbar button{font-size:13px}.proofbar .white{padding-inline:9px}
+ .metrics{gap:6px}.metrics span{font-size:11px}.metrics strong{font-size:17px}
+ .samples button{font-size:12px}.actions button{padding-inline:5px}.headline{gap:6px}
+ .callout{padding:12px}.card{border-radius:13px}textarea{height:215px;padding:10px;font-size:12px}
+ .checked{font-size:11px}footer span:last-child{display:none}
+}
+</style>
+</head>
+<body>
+<header><div class="frame bar">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 38 38" width="35" height="35"><rect width="38" height="38" rx="10" fill="#224edc"/><path d="M9 10H29 M9 18H19 M9 26H15" stroke="#fff" stroke-width="3.7" stroke-linecap="round"/><path d="M21 25l3 3 6-8" fill="none" stroke="#b9f7bb" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Slotproof</div>
+  <div class="right"><span class="offline" data-zh="完全离线">Runs offline</span><button class="flat" id="lang" data-zh="English">中文</button></div>
+</div></header>
+<main class="frame">
+  <div class="intro"><div>
+    <h1 data-zh="这些任务，来得及吗？">Will it all fit?</h1>
+    <p data-zh="给一个人安排可分段的工作。用一份能独立核对的时间表，找出冲突发生在哪里。">Plan one person’s work in minutes. Find out exactly which deadlines collide.</p>
+  </div><button id="guide" class="white" data-zh="输入说明">Input guide</button></div>
+  <div class="workspace">
+    <section class="card editor" aria-labelledby="inputLabel">
+      <div class="cap"><h2 id="inputLabel" data-zh="安排">Planner</h2>
+        <button id="load" class="flat" data-zh="打开文件">Open file</button><input type="file" id="file" accept=".txt,text/plain" hidden>
+      </div>
+      <div class="pad">
+        <p class="eyebrow" data-zh="试试这些例子">Try an example</p>
+        <div class="samples">
+          <button data-demo="squeeze" data-zh="有冲突">Collision</button>
+          <button data-demo="fits" data-zh="已解决">Repaired</button>
+          <button data-demo="relay" data-zh="跨时区">Time zones</button>
+        </div>
+        <label for="editor" class="eyebrow" data-zh="空闲时段和任务">Availability &amp; tasks</label>
+        <textarea id="editor" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" aria-describedby="error"></textarea>
+        <p class="error" id="error" role="alert" hidden></p>
+        <div class="tips"><code>open</code><span data-zh="空闲时段">time you have</span><code>task</code><span data-zh="名称、分钟数、可做时段">name, minutes, windows</span></div>
+        <div class="actions"><button id="solve" class="primary" data-zh="计算排期  →">Check plan  →</button>
+        <button id="save" class="white" data-zh="保存输入">Save input</button></div>
+        <button id="undo" class="flat" hidden data-zh="恢复上次输入">Restore previous input</button>
+      </div>
+    </section>
+    <section class="card result" aria-label="Analysis" id="result">
+      <div id="notice" hidden></div>
+      <div id="analysis">
+        <div class="headline">
+          <div><div class="eyebrow" id="lead"></div><h2 id="verdict" aria-live="polite"></h2></div>
+          <span class="checked" data-zh="✓ 校验通过">✓ Verified</span>
+        </div>
+        <div class="metrics"><div><span data-zh="需要">Requested</span><strong id="needed"></strong></div>
+          <div><span data-zh="可安排">Scheduled</span><strong id="assigned"></strong></div>
+          <div><span data-zh="未用空闲">Unused</span><strong id="unused"></strong></div></div>
+        <div class="zone"><h3 data-zh="时间轴">Timeline</h3><span id="tz"></span></div>
+        <div id="timeline"></div><div id="legend"></div>
+        <div class="callout" id="why">
+          <h3 id="whyTitle"></h3><p id="whyText"></p><div id="reasonTimes"></div>
+          <button id="repair" class="flat" data-zh="试着允许 Review 多用 15 分钟 →">Try giving Review 15 more minutes →</button>
+        </div>
+        <details id="agenda"><summary data-zh="详细安排">Work intervals</summary><div id="intervals"></div></details>
+        <div class="proofbar"><button class="flat" id="inspect" data-zh="查看及复核证明">Inspect &amp; verify proof</button>
+          <button class="white" id="download" data-zh="下载证明 ↓">Save proof ↓</button></div>
+      </div>
+    </section>
+  </div>
+  <footer><span data-zh="以分钟为单位，允许暂停。输入仅保存在当前页面。">Whole minutes. Interruptions allowed. Your input stays on this page.</span><span>Slotproof v1</span></footer>
+</main>
+<dialog id="details" aria-labelledby="referenceTitle">
+  <form method="dialog"><button class="flat" value="close" aria-label="Close">×</button></form>
+  <h2 id="referenceTitle" data-zh="输入说明">Input guide</h2>
+  <div id="help"></div>
+</dialog>
+<dialog id="inspector" aria-labelledby="proofTitle">
+  <form method="dialog"><button class="flat" value="close" aria-label="Close">×</button></form>
+  <h2 id="proofTitle" data-zh="独立复核">Independent check</h2>
+  <p data-zh="这里可以修改或粘贴另一份证明。校验器只读左侧的原始条件，不重新运行排期算法。">Edit the proof or paste a different one. The checker uses the planner input without running the scheduler again.</p>
+  <textarea aria-label="Certificate" id="certificate" spellcheck="false" wrap="off"></textarea>
+  <p id="verification" role="status"></p>
+  <button class="primary" id="recheck" data-zh="复核">Verify again</button>
+  <button class="white" id="reset" data-zh="恢复生成的证明">Reset proof</button>
+</dialog>
+<noscript>Open this file in a browser with JavaScript enabled.</noscript>
+<script>"use strict";
+(() => {
+// Shared input grammar. All instants after parsing are integers in UTC minutes.
+const LIMIT = { problem: 96 * 1024, proof: 8 * 1024 * 1024, tasks: 64, pairs: 256 };
+
+class InputError extends Error {
+  constructor(line, reason) {
+    super(line ? `Line ${line}: ${reason}` : reason);
+    this.name = "InputError";
+    this.line = line;
+  }
+}
+
+function insist(ok, line, reason) {
+  if (!ok) throw new InputError(line, reason);
+}
+
+function* records(text, proof = false) {
+  const max = proof ? LIMIT.proof : LIMIT.problem;
+  insist(typeof text === "string", 0, "Expected text.");
+  insist(text.length <= max && new TextEncoder().encode(text).length <= max,
+    0, `Input exceeds ${max} UTF-8 bytes.`);
+  const source = text.replace(/^\uFEFF/, "");
+  const bound = proof ? 32768 : 2048;
+  let start = 0;
+  for (let n = 1; start < source.length; n++) {
+    insist(n <= bound, n, `At most ${bound} lines.`);
+    const newline = source.indexOf("\n", start);
+    const end = newline === -1 ? source.length : newline;
+    const raw = source.slice(start, newline >= 0 && source[end - 1] === "\r" ? end - 1 : end);
+    start = end + 1;
+    insist(!/[\u0000-\u0008\u000b-\u001f\u007f\u0085\u2028\u2029\ufeff\p{Cs}]/u.test(raw),
+      n, "Unexpected control character, malformed Unicode or bare CR.");
+    const line = raw.replace(/^[ \t]+/, "");
+    if (line && line[0] !== "#") {
+      // A malformed long line cannot create millions of substrings.
+      insist(line.length <= 20000, n, "Record exceeds 20,000 UTF-16 units.");
+      yield [n, line.split(/[ \t]+/).filter(Boolean)];
+    }
+  }
+}
+
+function offset(raw, n) {
+  if (raw === "Z") return 0;
+  const fields = /^([+-])(\d\d):([0-5]\d)$/.exec(raw);
+  insist(fields && raw !== "-00:00", n, "Use Z or a known offset such as +08:00.");
+  const total = +fields[2] * 60 + +fields[3];
+  insist(total <= 840, n, "Offset beyond ±14:00.");
+  return fields[1] === "-" ? -total : total;
+}
+
+function midnight(date, n) {
+  insist(/^\d{4}-\d\d-\d\d$/.test(date) && !date.startsWith("0000"), n, "Expected YYYY-MM-DD.");
+  const ms = Date.parse(date + "T00:00:00Z");
+  // Date.parse can roll Feb 29 over to Mar 1. Reject any such normalization.
+  insist(Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === date, n, "Invalid calendar date.");
+  return ms / 60000;
+}
+
+const first = midnight("0001-01-01", 0);
+const last = midnight("9999-12-31", 0) + 1439;
+
+function stamp(minute) {
+  return new Date(minute * 60000).toISOString().slice(0, 16) + "Z";
+}
+
+function instant(value, n, day = null) {
+  const parts = /^(?:(\d{4}-\d\d-\d\d)T)?([01]\d|2[0-3]):([0-5]\d)(Z|[+-]\d\d:\d\d)?$/.exec(value);
+  insist(parts && !!parts[1] === !!parts[4], n, "Expected HH:MM or YYYY-MM-DDTHH:MM with Z or offset.");
+  insist(parts[1] || day, n, "Short times need a day header.");
+  const base = parts[1] ? midnight(parts[1], n) - offset(parts[4], n) : day.start;
+  const result = base + Number(parts[2]) * 60 + Number(parts[3]);
+  insist(result >= first && result <= last, n, "UTC time outside years 0001–9999.");
+  return result;
+}
+
+function union(pairs) {
+  const out = [];
+  for (const [a, b] of [...pairs].sort((x, y) => x[0] - y[0])) {
+    const prev = out.at(-1);
+    if (!prev || a > prev[1]) out.push([a, b]);
+    else prev[1] = Math.max(prev[1], b);
+  }
+  return out;
+}
+
+function taskId(raw, n) {
+  const id = raw.normalize("NFC");
+  insist(/^[\p{L}\p{Nd}][\p{L}\p{Nd}\p{M}._-]{0,39}$/u.test(id), n, "Invalid task ID (1–40 characters).");
+  return id;
+}
+
+function parse(text) {
+  const open = [], jobs = [], ids = new Set();
+  let day = null, count = 0, demand = 0;
+  for (const [line, [kind, ...args]] of records(text)) {
+    if (kind === "day") {
+      insist(!day && count === 0 && args.length === 2, line, "Use a single initial day YYYY-MM-DD OFFSET.");
+      const zone = offset(args[1], line);
+      day = { start: midnight(args[0], line) - zone, zone, label: args[1], date: args[0] };
+      continue;
+    }
+    insist(kind === "open" || kind === "task", line, "Use day, open or task.");
+    let job;
+    if (kind === "task") {
+      insist(jobs.length < LIMIT.tasks, line, `At most ${LIMIT.tasks} tasks.`);
+      insist(args.length >= 4, line, "Use task ID MINUTES START END.");
+      const id = taskId(args.shift(), line);
+      insist(!ids.has(id), line, `Duplicate task ${id}.`);
+      ids.add(id);
+      const size = args.shift();
+      insist(/^[1-9]\d{0,6}$/.test(size) && +size <= 1000000, line, "Minutes must be an integer from 1 to 1000000.");
+      demand += +size;
+      job = { id, need: +size, line };
+    }
+    insist(args.length && args.length % 2 === 0, line, "Supply one or more start/end pairs.");
+    count += args.length / 2;
+    insist(count <= LIMIT.pairs, line, `At most ${LIMIT.pairs} time pairs in total.`);
+    const windows = [];
+    for (let i = 0; i < args.length; i += 2) {
+      const a = instant(args[i], line, day), b = instant(args[i+1], line, day);
+      insist(a < b, line, "End must follow start. For midnight use the next date.");
+      windows.push([a, b]);
+    }
+    if (job) jobs.push({ ...job, windows: union(windows) });
+    else open.push(...windows);
+  }
+  insist(open.length > 0 && jobs.length > 0, 0, "Include both open time and at least one task.");
+  return { day, open: union(open), jobs, demand };
+}
+
+
+
+// Dinic's algorithm on source → task → time block → sink.
+// Reverse edges can move earlier allocations to make room for tighter jobs.
+function network(size) {
+  const adj = Array.from({ length: size }, () => []);
+  function connect(u, v, capacity) {
+    const f = { to: v, left: capacity, rev: adj[v].length };
+    const r = { to: u, left: 0, rev: adj[u].length };
+    adj[u].push(f);
+    adj[v].push(r);
+    return r; // its residual capacity is the final assignment
+  }
+  function run(source, sink) {
+    const depth = new Int32Array(size), next = new Int32Array(size);
+    function layers() {
+      depth.fill(-1);
+      depth[source] = 0;
+      const queue = [source];
+      for (let i = 0; i < queue.length; i++) {
+        const u = queue[i];
+        for (const e of adj[u]) if (e.left > 0 && depth[e.to] < 0) {
+          depth[e.to] = depth[u] + 1;
+          queue.push(e.to);
+        }
+      }
+      return depth[sink] >= 0;
+    }
+    // Every extra pair of hops needs a distinct task, limiting stack depth.
+    function push(u, amount) {
+      if (u === sink) return amount;
+      for (; next[u] < adj[u].length; next[u]++) {
+        const e = adj[u][next[u]];
+        if (!e.left || depth[e.to] !== depth[u] + 1) continue;
+        const sent = push(e.to, Math.min(amount, e.left));
+        if (sent) {
+          e.left -= sent;
+          adj[e.to][e.rev].left += sent;
+          return sent;
+        }
+      }
+      return 0;
+    }
+    while (layers()) {
+      next.fill(0);
+      while (push(source, Number.MAX_SAFE_INTEGER)) { /* drain this layer graph */ }
+    }
+    return depth;
+  }
+  return { connect, run };
+}
+
+function splitTime({ open, jobs }) {
+  const points = new Set(open.flat());
+  for (const {windows} of jobs) for (const [a, b] of windows) {
+    points.add(a);
+    points.add(b);
+  }
+  const t = [...points].sort((a,b) => a - b);
+  const blocks = [];
+  for (let i = 0; i+1 < t.length; i++) {
+    const a = t[i], b = t[i+1];
+    if (open.some(([x, y]) => x <= a && b <= y)) blocks.push({a, b, flows:[]});
+  }
+  return blocks;
+}
+
+function solve(text) {
+  const data = parse(text);
+  const blocks = splitTime(data);
+  const source = data.jobs.length + blocks.length, sink = source + 1;
+  const graph = network(sink + 1);
+  data.jobs.forEach((job, i) => graph.connect(source, i, job.need));
+  blocks.forEach(({a, b, flows}, k) => {
+    const index = data.jobs.length + k;
+    graph.connect(index, sink, b - a);
+    for (const [i, job] of data.jobs.entries()) {
+      if (job.windows.some(([x, y]) => x <= a && b <= y)) {
+        // This edge can never saturate, so a reachable task brings every
+        // eligible time block to its side of the final residual cut.
+        const flow = graph.connect(i, index, data.demand + 1);
+        flows.push({ id: job.id, flow });
+      }
+    }
+  });
+  const depth = graph.run(source, sink);
+  const cut = data.jobs.filter((_, i) => depth[i] !== -1).map(job => job.id);
+  const work = [];
+  for (const {a, flows} of blocks) {
+    let cursor = a;
+    for (const {id, flow} of flows) {
+      if (!flow.left) continue;
+      const end = cursor + flow.left;
+      const prev = work.at(-1);
+      if (prev?.id === id && prev.end === cursor) prev.end = end;
+      else work.push({id, start:cursor, end});
+      cursor = end;
+    }
+  }
+  const lines = ["slotproof 1"];
+  for (const {id, start, end} of work) lines.push(`work ${id} ${stamp(start)} ${stamp(end)}`);
+  if (cut.length) lines.push("cut " + cut.join(" "));
+  return lines.join("\n") + "\n";
+}
+
+
+
+// Independent of the flow graph. Count the time covered by BOTH availability
+// and at least one selected job using a sweep over changes in membership.
+function capacityFor(open, selected) {
+  const events = [];
+  for (const [a,b] of open) events.push([a,1,0], [b,-1,0]);
+  for (const job of selected) {
+    for (const [a,b] of job.windows) events.push([a,0,1], [b,0,-1]);
+  }
+  events.sort((a,b) => a[0] - b[0]);
+  let prev = events[0][0], available = 0, eligible = 0, total = 0;
+  const spans = [];
+  for (const [at, change, count] of events) {
+    if (available && eligible && at > prev) {
+      total += at - prev;
+      if (spans.at(-1)?.[1] === prev) spans.at(-1)[1] = at;
+      else spans.push([prev, at]);
+    }
+    available += change;
+    eligible += count;
+    prev = at;
+  }
+  return { total, spans };
+}
+
+function verify(problem, certificate) {
+  const data = parse(problem);
+  const byId = new Map(data.jobs.map(j => [j.id, {...j, used:0}]));
+  const work = [], cut = new Set();
+  let header = false, assigned = 0, lastEnd = -Infinity;
+  for (const [n, row] of records(certificate, true)) {
+    if (!header) {
+      insist(row.length === 2 && row[0] === "slotproof" && row[1] === "1", n, "Expected slotproof 1.");
+      header = true;
+      continue;
+    }
+    insist(!cut.size, n, "The cut must be the last record.");
+    if (row[0] === "cut") {
+      insist(row.length > 1, n, "Cut needs at least one task.");
+      for (const raw of row.slice(1)) {
+        const id = taskId(raw, n);
+        insist(byId.has(id) && !cut.has(id), n, "Unknown or repeated task in cut.");
+        cut.add(id);
+      }
+      continue;
+    }
+    insist(row.length === 4 && row[0] === "work", n, "Use work ID START END.");
+    const id = taskId(row[1], n), job = byId.get(id);
+    insist(job, n, "Unknown task in work record.");
+    insist(row[2].endsWith("Z") && row[3].endsWith("Z"), n, "Work times must be full UTC stamps ending in Z.");
+    const start = instant(row[2], n), end = instant(row[3], n);
+    insist(start < end && start >= lastEnd, n, "Reversed, overlapping or out-of-order work.");
+    const covers = ([a, b]) => a <= start && end <= b;
+    insist(data.open.some(covers), n, "Work crosses unavailable time.");
+    insist(job.windows.some(covers), n, "Work outside task windows.");
+    job.used += end - start;
+    insist(job.used <= job.need, n, "Work exceeds requested minutes.");
+    lastEnd = end;
+    assigned += end - start;
+    work.push({id, start, end});
+  }
+  insist(header, 0, "Empty certificate.");
+  const deficit = data.demand - assigned;
+  insist(Boolean(deficit) === Boolean(cut.size), 0,
+    deficit ? "Incomplete plan needs a cut proving optimality." : "Complete plan cannot have a cut.");
+  const selected = [...cut].map(id => byId.get(id));
+  const { total, spans } = capacityFor(data.open, selected);
+  const needed = selected.reduce((n, job) => n + job.need, 0);
+  insist(needed - total === deficit, 0, "Cut does not prove this shortfall.");
+  return { ...data, jobs:[...byId.values()], work, assigned, deficit,
+    cut: { ids:[...cut], needed, capacity:total, spans } };
+}
+
+const $ = id => document.getElementById(id);
+const samples = {"squeeze":"day 2026-12-20 +08:00\nopen 13:00 14:30\nopen 15:00 16:30\n\ntask Capture 55 13:00 14:30\ntask Review  50 13:00 14:30\ntask Notes   45 13:00 16:30","fits":"day 2026-12-20 +08:00\nopen 13:00 14:30\nopen 15:00 16:30\n\ntask Capture 55 13:00 14:30\ntask Review  50 13:00 14:30 15:00 15:15\ntask Notes   45 13:00 16:30","relay":"day 2026-12-31 +00:00\nopen 22:30 23:15 23:30 2027-01-01T01:00Z\ntask NYC  35 2026-12-31T17:30-05:00 2026-12-31T19:30-05:00\ntask 北京 40 2027-01-01T06:40+08:00 2027-01-01T07:30+08:00 2027-01-01T08:00+08:00 2027-01-01T08:30+08:00\ntask UTC  45 2026-12-31T23:25Z 2027-01-01T01:00Z"};
+const colors = ["#244fde", "#a14733", "#087267", "#7648a5", "#7d5722", "#3c6380"];
+const translations = [...document.querySelectorAll("[data-zh]")].map(e => [e, e.textContent]);
+let zh = false, generated = "", previous = null;
+const tr = (en, cn) => zh ? cn : en;
+const mins = n => n + tr(" min", " 分钟");
+const editor = $("editor");
+
+function add(parent, tag, text, css = "") {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  el.className = css;
+  parent.append(el);
+  return el;
+}
+
+function friendly(error) {
+  return tr("", "请检查输入。") + error.message;
+}
+
+function selectedDemo() {
+  return Object.keys(samples).find(k => editor.value.trim() === samples[k].trim());
+}
+
+function markSample() {
+  const name = selectedDemo();
+  for (const button of document.querySelectorAll("[data-demo]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.demo === name));
+  }
+}
+
+function formatTime(t, offset, date) {
+  const d = new Date((t + offset) * 60000).toISOString().split("T");
+  return (d[0] === date ? "" : d[0] + " ") + d[1].slice(0,5);
+}
+
+function display(report) {
+  const { jobs, open, day, work, cut, demand, deficit, assigned } = report;
+  const color = new Map(jobs.map((job,i) => [job.id, colors[i % colors.length]]));
+  const date = day?.date ?? stamp(open[0][0]).slice(0,10);
+  const time = t => formatTime(t, day?.zone ?? 0, date);
+  const available = open.reduce((s, [a,b]) => s + b - a, 0);
+  $("result").classList.toggle("fit", deficit === 0);
+  $("lead").textContent = deficit ? tr("Minimum shortfall","最少缺口") : tr("Completed plan","可行排期");
+  $("verdict").textContent = deficit ? tr(`${deficit} min short`, `还差 ${deficit} 分钟`) : tr("Everything fits","全部排得下");
+  $("assigned").textContent = mins(assigned);
+  $("needed").textContent = mins(demand);
+  $("unused").textContent = mins(available - assigned);
+  $("tz").textContent = date + "  UTC" + (day && day.label !== "Z" ? day.label : "");
+  for (const key of ["timeline", "legend", "intervals", "reasonTimes"]) $(key).replaceChildren();
+  let pos = 0;
+  for (const [a,b] of open) {
+    const track = add($("timeline"), "div", "", "track");
+    track.setAttribute("aria-hidden", "true");
+    while (pos < work.length && work[pos].start < b) {
+      const {start, end, id} = work[pos++];
+      const width = (end - start) * 100 / (b - a);
+      const block = add(track, "div", width > 20 && id.length <= 9 ? id : "", "block");
+      block.style.left = (start-a)*100/(b-a)+"%";
+      block.style.width = width+"%";
+      block.style.backgroundColor = color.get(id);
+      block.title = `${id}  ${time(start)} – ${time(end)}`;
+      const row = add($("intervals"), "div", "", "item");
+      add(row, "b", id).style.color = color.get(id);
+      add(row, "span", `${time(start)} – ${time(end)}`);
+      add(row, "span", mins(end-start));
+    }
+    const labels = add($("timeline"), "div", "", "times");
+    for (const t of [time(a), mins(b-a), time(b)]) add(labels, "span", t);
+  }
+  if (!work.length) add($("intervals"), "p", tr("No work can be assigned.", "没有可安排的工作。"));
+  for (const job of jobs) {
+    const row = add($("legend"), "div", "", "key");
+    add(row, "i", "", "dot").style.backgroundColor = color.get(job.id);
+    add(row, "b", job.id);
+    add(row, "span", `${job.used}/${job.need}`);
+  }
+  $("whyTitle").textContent = deficit ? tr("Why it cannot fit", "为什么排不下") : tr("Why it works", "为什么可行");
+  if (deficit) {
+    const who = cut.ids.join(zh ? "、" : ", ");
+    $("whyText").textContent = tr(
+      `${who} together require ${cut.needed} min. Their windows share just ${cut.capacity} available min. Even a different order loses at least ${deficit} min.`,
+      `${who} 共需 ${cut.needed} 分钟，允许工作的时段合计只有 ${cut.capacity} 分钟。即使调整先后顺序，也至少缺 ${deficit} 分钟。`);
+    const times = cut.spans.slice(0,4).map(([a,b]) => `${time(a)}–${time(b)}`);
+    if (cut.spans.length > 4) times.push(`+${cut.spans.length-4}`);
+    add($("reasonTimes"), "div", times.join(" · "), "witness");
+  } else {
+    $("whyText").textContent = tr(
+      `All ${demand} minutes are inside both the open hours and the task windows. No two assignments overlap.`,
+      `全部 ${demand} 分钟都符合个人空闲时间和任务时段限制。每一分钟最多分给一项任务。`);
+  }
+  $("repair").hidden = selectedDemo() !== "squeeze";
+}
+
+function inactive(message) {
+  generated = "";
+  $("analysis").hidden = true;
+  $("notice").hidden = false;
+  $("notice").textContent = message;
+}
+
+function run() {
+  markSample();
+  try {
+    const proof = solve(editor.value);
+    const report = verify(editor.value, proof);
+    $("error").hidden = true;
+    $("analysis").hidden = false;
+    $("notice").hidden = true;
+    display(report);
+    generated = proof;
+  } catch (e) {
+    $("error").hidden = false;
+    $("error").textContent = friendly(e);
+    inactive(tr("Fix the input and check again.", "修正输入后重新计算。"));
+  }
+}
+
+function replaceInput(value) {
+  if (editor.value && value !== editor.value) previous = editor.value;
+  editor.value = value;
+  editor.scrollTop = editor.scrollLeft = 0;
+  $("undo").hidden = previous === null;
+  run();
+}
+
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function recheck() {
+  try {
+    const plan = verify(editor.value, $("certificate").value);
+    $("verification").className = "";
+    $("verification").textContent = tr(
+      `Valid. ${plan.assigned} min scheduled. Proven gap of ${plan.deficit} min.`,
+      `复核通过。已安排 ${plan.assigned} 分钟，最少缺口为 ${plan.deficit} 分钟。`);
+  } catch (error) {
+    $("verification").className = "error";
+    $("verification").textContent = friendly(error);
+  }
+}
+
+function reset() {
+  $("certificate").value = generated;
+  recheck();
+}
+$("inspect").onclick = () => { reset(); $("inspector").showModal(); };
+$("recheck").onclick = recheck;
+$("reset").onclick = reset;
+$("certificate").oninput = () => {
+  $("verification").className = "";
+  $("verification").textContent = tr("Edited. Verify again to check it.", "已编辑，请重新复核。");
+};
+$("guide").onclick = () => {
+  const help = $("help");
+  help.replaceChildren();
+  add(help, "p", tr("Use one line per record. Times are in a fixed offset. The end minute is excluded.",
+    "每行一条记录。使用固定时区偏移，结束时间不计入可用时段。"));
+  add(help, "pre", "day 2026-12-20 +08:00\nopen 09:00 12:00 13:00 16:00\ntask Demo 90 10:00 12:00\ntask 复核 60 09:00 16:00");
+  add(help, "p", tr("day sets the date and offset for short times. For a different date or offset, use a full stamp such as 2026-12-21T00:00Z. Avoid 24:00. There is no daylight-saving inference.",
+    "day 设置短时间的日期和偏移。其他日期或时区要写全，例如 2026-12-21T00:00Z。不能写 24:00，也不会自动推断夏令时。"));
+  add(help, "p", tr("open lists available start/end pairs. task takes a unique name, whole minutes needed and one or more allowed start/end pairs. Repeat lines for other tasks. Up to 64 tasks and 256 pairs overall.",
+    "open 后面是成对的空闲起止时间。task 后依次填写唯一名称、所需分钟数、一组或多组允许的起止时间。最多 64 个任务，所有时段合计不超过 256 对。"));
+  add(help, "p", tr("Each bar is one open interval, scaled to its own length. Stripes are unused minutes. The first number beside a task is assigned time, the second is requested time.",
+    "每一条代表一个空闲时段，分别按各自时长缩放。斜纹表示未用时间，任务名称旁是已排分钟数和所需分钟数。"));
+  add(help, "p", tr("Work can pause at every minute. The solver maximizes minutes, not the number of tasks. The cut in a proof lists tasks sharing too few available minutes. A separate checker compares that shortage to the schedule.",
+    "工作每分钟都可以暂停。目标是尽量多安排工作分钟数。证明中的 cut 列出共同受限的任务，独立校验器会核对它们的缺口与时间表是否一致。"));
+  $("details").showModal();
+};
+$("save").onclick = () => download("availability.txt", editor.value);
+$("download").onclick = () => { if (generated) download("plan.txt", generated); };
+$("load").onclick = () => $("file").click();
+$("file").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > LIMIT.problem) throw new Error(tr("File exceeds 96 KiB.", "文件超过 96 KiB。"));
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const text = new TextDecoder("utf-8", {fatal:true,ignoreBOM:true}).decode(bytes);
+    // Reject a bare carriage return before the browser normalizes textarea lines.
+    parse(text);
+    replaceInput(text);
+  } catch (error) {
+    $("error").hidden = false;
+    $("error").textContent = tr("File not loaded. ", "未载入文件。") + error.message;
+  }
+};
+$("solve").onclick = run;
+editor.oninput = () => {
+  markSample();
+  $("error").hidden = true;
+  inactive(tr("Input changed. Check plan to recalculate.", "输入已更改，请重新计算。"));
+};
+editor.onkeydown = e => {
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(); }
+};
+for (const b of document.querySelectorAll("[data-demo]")) b.onclick = () => replaceInput(samples[b.dataset.demo]);
+$("repair").onclick = () => replaceInput(samples.fits);
+$("undo").onclick = () => {
+  if (previous === null) return;
+  editor.value = previous;
+  previous = null;
+  $("undo").hidden = true;
+  run();
+};
+function language(cn) {
+  zh = cn;
+  document.documentElement.lang = cn ? "zh-CN" : "en";
+  for (const [e, en] of translations) e.textContent = tr(en, e.dataset.zh);
+  run();
+}
+$("lang").onclick = () => language(!zh);
+editor.value = samples.squeeze;
+language(location.hash === "#zh" || (!location.hash && /^zh/i.test(navigator.language)));
+
+})();</script>
+</body></html>

@@ -35,3 +35,12 @@ test("bad UTF-8, big streams, unknown flags, missing files, bad proofs exit 2", 
     assert.equal(x.stdout,"");
   }
 });
+
+test("usage and short help require no problem", () => {
+  for (const flag of ["--help", "-h"]) {
+    const result = cli([flag]);
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /solve PROBLEM/);
+    assert.equal(result.stderr, "");
+  }
+});

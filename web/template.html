@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Slotproof · Deadline planner</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="frame bar">
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 38 38" width="35" height="35"><rect width="38" height="38" rx="10" fill="#224edc"/><path d="M9 10H29 M9 18H19 M9 26H15" stroke="#fff" stroke-width="3.7" stroke-linecap="round"/><path d="M21 25l3 3 6-8" fill="none" stroke="#b9f7bb" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Slotproof</div>
+  <div class="right"><span class="offline" data-zh="完全离线">Runs offline</span><button class="flat" id="lang" data-zh="English">中文</button></div>
+</div></header>
+<main class="frame">
+  <div class="intro"><div>
+    <h1 data-zh="这些任务，来得及吗？">Will it all fit?</h1>
+    <p data-zh="给一个人安排可分段的工作。用一份能独立核对的时间表，找出冲突发生在哪里。">Plan one person’s work in minutes. Find out exactly which deadlines collide.</p>
+  </div><button id="guide" class="white" data-zh="输入说明">Input guide</button></div>
+  <div class="workspace">
+    <section class="card editor" aria-labelledby="inputLabel">
+      <div class="cap"><h2 id="inputLabel" data-zh="安排">Planner</h2>
+        <button id="load" class="flat" data-zh="打开文件">Open file</button><input type="file" id="file" accept=".txt,text/plain" hidden>
+      </div>
+      <div class="pad">
+        <p class="eyebrow" data-zh="试试这些例子">Try an example</p>
+        <div class="samples">
+          <button data-demo="squeeze" data-zh="有冲突">Collision</button>
+          <button data-demo="fits" data-zh="已解决">Repaired</button>
+          <button data-demo="relay" data-zh="跨时区">Time zones</button>
+        </div>
+        <label for="editor" class="eyebrow" data-zh="空闲时段和任务">Availability &amp; tasks</label>
+        <textarea id="editor" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off" aria-describedby="error"></textarea>
+        <p class="error" id="error" role="alert" hidden></p>
+        <div class="tips"><code>open</code><span data-zh="空闲时段">time you have</span><code>task</code><span data-zh="名称、分钟数、可做时段">name, minutes, windows</span></div>
+        <div class="actions"><button id="solve" class="primary" data-zh="计算排期  →">Check plan  →</button>
+        <button id="save" class="white" data-zh="保存输入">Save input</button></div>
+        <button id="undo" class="flat" hidden data-zh="恢复上次输入">Restore previous input</button>
+      </div>
+    </section>
+    <section class="card result" aria-label="Analysis" id="result">
+      <div id="notice" hidden></div>
+      <div id="analysis">
+        <div class="headline">
+          <div><div class="eyebrow" id="lead"></div><h2 id="verdict" aria-live="polite"></h2></div>
+          <span class="checked" data-zh="✓ 校验通过">✓ Verified</span>
+        </div>
+        <div class="metrics"><div><span data-zh="需要">Requested</span><strong id="needed"></strong></div>
+          <div><span data-zh="可安排">Scheduled</span><strong id="assigned"></strong></div>
+          <div><span data-zh="未用空闲">Unused</span><strong id="unused"></strong></div></div>
+        <div class="zone"><h3 data-zh="时间轴">Timeline</h3><span id="tz"></span></div>
+        <div id="timeline"></div><div id="legend"></div>
+        <div class="callout" id="why">
+          <h3 id="whyTitle"></h3><p id="whyText"></p><div id="reasonTimes"></div>
+          <button id="repair" class="flat" data-zh="试着允许 Review 多用 15 分钟 →">Try giving Review 15 more minutes →</button>
+        </div>
+        <details id="agenda"><summary data-zh="详细安排">Work intervals</summary><div id="intervals"></div></details>
+        <div class="proofbar"><button class="flat" id="inspect" data-zh="查看及复核证明">Inspect &amp; verify proof</button>
+          <button class="white" id="download" data-zh="下载证明 ↓">Save proof ↓</button></div>
+      </div>
+    </section>
+  </div>
+  <footer><span data-zh="以分钟为单位，允许暂停。输入仅保存在当前页面。">Whole minutes. Interruptions allowed. Your input stays on this page.</span><span>Slotproof v1</span></footer>
+</main>
+<dialog id="details" aria-labelledby="referenceTitle">
+  <form method="dialog"><button class="flat" value="close" aria-label="Close">×</button></form>
+  <h2 id="referenceTitle" data-zh="输入说明">Input guide</h2>
+  <div id="help"></div>
+</dialog>
+<dialog id="inspector" aria-labelledby="proofTitle">
+  <form method="dialog"><button class="flat" value="close" aria-label="Close">×</button></form>
+  <h2 id="proofTitle" data-zh="独立复核">Independent check</h2>
+  <p data-zh="这里可以修改或粘贴另一份证明。校验器只读左侧的原始条件，不重新运行排期算法。">Edit the proof or paste a different one. The checker uses the planner input without running the scheduler again.</p>
+  <textarea aria-label="Certificate" id="certificate" spellcheck="false" wrap="off"></textarea>
+  <p id="verification" role="status"></p>
+  <button class="primary" id="recheck" data-zh="复核">Verify again</button>
+  <button class="white" id="reset" data-zh="恢复生成的证明">Reset proof</button>
+</dialog>
+<noscript>Open this file in a browser with JavaScript enabled.</noscript>
+<script>/*SCRIPT*/</script>
+</body></html>
