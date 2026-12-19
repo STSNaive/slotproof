@@ -11,7 +11,7 @@ never creates a second person. Every minute costs the same, with no priorities.
     task Draft 240 09:00 17:00
 
 * One record per line. Blank lines and whole-line comments starting with # are
-  ignored. Use spaces or tabs between fields. UTF-8, LF or CRLF, optional initial BOM.
+  ignored. Use spaces or tabs between fields. UTF-8, LF or CRLF, optional initial BOM. Non-comment records use at most 20,000 UTF-16 units.
 * Optional single `day YYYY-MM-DD OFFSET` before any other records. It enables short
   HH:MM times for that day only and sets the display offset. Otherwise use full
   YYYY-MM-DDTHH:MMZ or YYYY-MM-DDTHH:MM±HH:MM. No implicit local time, daylight
@@ -23,15 +23,15 @@ never creates a second person. Every minute costs the same, with no priorities.
 * Task IDs are 1–40 Unicode letters, decimal digits, combining marks, dots,
   underscores or hyphens. Start with a letter or digit. Case sensitive, NFC
   normalized. Demands are canonical positive integers up to 1,000,000 minutes.
-* Limits per problem: 96 tasks, 512 interval pairs total, 2,048 lines, 96 KiB.
+* Limits per problem: 64 tasks, 256 interval pairs total, 2,048 lines, 96 KiB.
   A disjoint window is valid input. It may be impossible to finish the task.
 
 A certificate starts with "slotproof 1", then chronologically ordered
 "work ID START END" lines (full UTC times ending in Z). If some work cannot
 fit, a final "cut ID ..." line names distinct tasks whose combined demand
 exceeds their combined available minutes by **exactly** the unscheduled total.
-A complete schedule needs no cut. Same text rules, at most 4,096 lines and
-512 KiB per certificate. A certificate is always checked against the original
+A complete schedule needs no cut. Same text rules, at most 32,768 lines and
+8 MiB per certificate. A certificate is always checked against the original
 problem. A valid partial schedule alone is insufficient.
 
 The program maximizes minutes assigned. It makes no promise about maximizing
