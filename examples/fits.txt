@@ -1,0 +1,8 @@
+# The reviewer can now stay for the first 15 minutes after the break.
+day 2026-12-20 +08:00
+open 13:00 14:30
+open 15:00 16:30
+
+task Capture 55 13:00 14:30
+task Review  50 13:00 14:30 15:00 15:15
+task Notes   45 13:00 16:30
